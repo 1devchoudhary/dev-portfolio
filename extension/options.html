@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Job Saver settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        width: auto;
+        max-width: 520px;
+        margin: 24px auto;
+        padding: 0 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Job Saver settings</h2>
+    <form id="form">
+      <label
+        >Site URL
+        <input id="siteUrl" required placeholder="https://devendra-choudhary.vercel.app" />
+      </label>
+      <label
+        >Token <span class="hint">(the EXTENSION_TOKEN value from Vercel)</span>
+        <input id="token" type="password" required minlength="32" autocomplete="off" />
+      </label>
+      <button type="submit">Save settings</button>
+      <p id="status" class="hint"></p>
+    </form>
+
+    <h3>Extension origin</h3>
+    <p class="hint">Optional. Put this in Vercel as EXTENSION_ORIGIN:</p>
+    <p class="resume" id="origin"></p>
+
+    <h3>Account safety</h3>
+    <p class="hint">
+      This extension only runs when you click it. It never reads pages on LinkedIn, Naukri, Indeed, foundit, Instahyre,
+      Wellfound, Cutshort, Internshala, Glassdoor or similar job platforms. On those sites it uses only the link and the tab
+      title that Chrome provides. It has no content scripts, exposes no files to websites, and sends data only to your own
+      site.
+    </p>
+
+    <script src="options.js"></script>
+  </body>
+</html>

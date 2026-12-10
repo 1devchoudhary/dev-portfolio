@@ -174,6 +174,21 @@ export async function addManualJob(input: { title: string; company: string; loca
   return getJob(idFor(input.url));
 }
 
+/**
+ * Saves a job and returns the id of the stored document: the new one, or the one it was
+ * merged into (same URL, or same title + company seen elsewhere).
+ */
+export async function upsertJobWithId(raw: RawJob, settings: JobSettings): Promise<{ result: UpsertResult; id: string }> {
+  const result = await upsertJob(raw, settings, { skipLowScore: false });
+  const { jobs } = await cols();
+  const _id = idFor(raw.url);
+  const byUrl = await jobs.findOne({ _id }, { projection: { _id: 1 } });
+  if (byUrl) return { result, id: byUrl._id };
+  const tcKey = tcKeyFor(raw.title, raw.company);
+  const byTitle = tcKey ? await jobs.findOne({ tcKey }, { projection: { _id: 1 } }) : null;
+  return { result, id: byTitle?._id ?? _id };
+}
+
 /** Re-applies the current rules to jobs still waiting in the inbox (statuses you set by hand are kept). */
 export async function rescoreJobs(settings: JobSettings) {
   const { jobs } = await cols();

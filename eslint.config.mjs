@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Plain-JS browser extension, loaded unpacked; not part of the Next app
+    "extension/**",
   ]),
 ]);
 

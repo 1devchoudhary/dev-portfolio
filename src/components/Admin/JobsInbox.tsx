@@ -31,6 +31,7 @@ import {
   updateContactAction,
 } from "@/app/admin/jobs/actions";
 import type { JobSettings } from "@/lib/schema";
+import { fillTemplate } from "@/lib/jobs/templates";
 import { SOURCE_LABELS, type JobView, type RunSummary } from "@/lib/jobs/types";
 import { Field } from "./fields";
 
@@ -67,11 +68,7 @@ function ScoreBadge({ score, min }: { score: number; min: number }) {
 
 /** Fills {name} {role} {company} {platform} in a message template. */
 function fill(template: string, job: JobView, name: string) {
-  return template
-    .replaceAll("{name}", name.split(" ")[0] || "there")
-    .replaceAll("{role}", job.title)
-    .replaceAll("{company}", job.company || "your company")
-    .replaceAll("{platform}", SOURCE_LABELS[job.source]);
+  return fillTemplate(template, { title: job.title, company: job.company, platform: SOURCE_LABELS[job.source] }, name);
 }
 
 /* ---------- settings <-> text ---------- */

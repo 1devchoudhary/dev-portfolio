@@ -1,16 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
+import { bearerAuthorized } from "@/lib/bearer";
 import { collectJobs } from "@/lib/jobs/collect";
 
 // Gmail + several job boards in one run; keep well inside serverless limits
 export const maxDuration = 60;
-
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || secret.length < 16) return false;
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
 
 /**
  * Called by Vercel Cron (daily, sends the CRON_SECRET header automatically) and by an
@@ -18,7 +10,7 @@ function authorized(request: Request) {
  * "Authorization: Bearer <CRON_SECRET>".
  */
 export async function GET(request: Request) {
-  if (!authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!bearerAuthorized(request, "CRON_SECRET", 16)) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
     const result = await collectJobs();

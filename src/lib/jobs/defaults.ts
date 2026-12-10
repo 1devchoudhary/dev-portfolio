@@ -50,7 +50,7 @@ export const defaultJobSettings: JobSettings = {
       "Hi {name}, I just applied for the {role} role at {company}. I'm a Node.js backend developer (1.5+ yrs) and I've built 6 production apps with Express, MySQL and MongoDB. I'd love to be considered. Happy to share details!",
     emailSubject: "Application: {role} | Node.js Backend Developer | 15-day notice",
     emailBody:
-      "Hi {name},\n\nI applied for the {role} role on {platform} and wanted to reach out directly. I'm a backend-focused developer with 1.5+ years of experience in Node.js/Express, MySQL and MongoDB. At Quark Consulting I built and delivered 6 client applications, including a Xero accounting automation that cut statement work from 15-20 minutes to one click.\n\nMy resume is attached. I can join within 15 days. I'd be glad to talk if my profile fits.\n\nThanks,\nDevendra Choudhary\n+91 9575590189 | linkedin.com/in/devendra-choudhary-2a538a1b3",
+      "Hi {name},\n\nI applied for the {role} role on {platform} and wanted to reach out directly. I'm a backend-focused developer with 1.5+ years of experience in Node.js/Express, MySQL and MongoDB. At Quark Consulting I built and delivered 6 client applications, including a Xero accounting automation that cut statement work from 15-20 minutes to one click.\n\nMy resume is attached. I can join within 15 days. I'd be glad to talk if my profile fits.\n\nThanks,\nDevendra Choudhary\n+91 9575590189 | linkedin.com/in/1devendra-choudhary",
     followUp:
       "Hi {name}, just following up on my application for {role} at {company}. I'm still very interested and happy to do a quick call or technical round anytime. Thanks!",
   },

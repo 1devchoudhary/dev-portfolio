@@ -101,6 +101,34 @@ A private, admin-only page that collects job openings into one list, scores them
    - Schedule: every 15 minutes
    - Advanced → Headers: `Authorization: Bearer <CRON_SECRET>`
 
+### Job Saver browser extension (`extension/`)
+
+A private Chrome extension that saves the job page you are looking at into this inbox with one click. It shows the score, which résumé to attach (Backend or MERN, Pune or Indore) and the LinkedIn note / email / follow-up ready to copy.
+
+**Account safety rules.** LinkedIn's User Agreement (§8.2) bans browser add-ons that scrape or copy its pages, and LinkedIn scans browsers for known extensions. Naukri's terms ban crawlers and scrapers too. So the extension:
+
+- **Never reads pages on job platforms** (LinkedIn, Naukri, Indeed, foundit, Instahyre, Wellfound, Cutshort, Internshala, Glassdoor and others; list in `extension/blocked.js`). On those sites it injects nothing and uses only the tab's URL and title, which Chrome provides. You type or paste the rest.
+- Reads a page only on company career sites and ATS pages (Lever, Greenhouse, Workable, Keka, …), and only when you click it. It uses the page's schema.org `JobPosting` data or your selected text.
+- Has **no content scripts** and **no `web_accessible_resources`**, does nothing in the background, never clicks, fills forms or applies, and sends data only to this site.
+- LinkedIn and Naukri jobs still arrive through the alert-email reader above, which never contacts those sites.
+
+Sources: [LinkedIn: prohibited software and extensions](https://www.linkedin.com/help/linkedin/answer/a1341387), [BleepingComputer: LinkedIn scans for 6,000+ extensions](https://www.bleepingcomputer.com/news/security/linkedin-secretely-scans-for-6-000-plus-chrome-extensions-collects-data), [Naukri terms](https://www.naukri.com/termsconditions).
+
+**Setup**
+
+1. Generate a token: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+2. Add it to `.env.local` and to Vercel, then redeploy:
+   ```bash
+   EXTENSION_TOKEN=the-64-character-token
+   # optional: chrome-extension://<id>, shown on the extension's Settings page
+   EXTENSION_ORIGIN=
+   ```
+3. Chrome → `chrome://extensions` → turn on *Developer mode* → *Load unpacked* → pick the `extension/` folder.
+4. Open the extension's *Settings*, enter the site URL and the token.
+5. If the site moves to another domain, add it to `host_permissions` in `extension/manifest.json` and reload the extension.
+
+The endpoint is `POST /api/jobs/capture` (`Authorization: Bearer <EXTENSION_TOKEN>`), limited to 60 saves per 10 minutes.
+
 ## Project structure
 
 ```

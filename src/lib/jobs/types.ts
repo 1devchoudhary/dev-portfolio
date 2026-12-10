@@ -4,7 +4,7 @@ export const EMAIL_SOURCES = ["naukri", "linkedin", "wellfound", "instahyre", "c
 export const API_SOURCES = ["remotive", "remoteok", "greenhouse", "lever", "ashby"] as const;
 
 export type EmailSource = (typeof EMAIL_SOURCES)[number];
-export type JobSource = EmailSource | (typeof API_SOURCES)[number] | "manual";
+export type JobSource = EmailSource | (typeof API_SOURCES)[number] | "manual" | "extension";
 
 export const SOURCE_LABELS: Record<JobSource, string> = {
   naukri: "Naukri",
@@ -18,6 +18,7 @@ export const SOURCE_LABELS: Record<JobSource, string> = {
   lever: "Lever",
   ashby: "Ashby",
   manual: "Added by hand",
+  extension: "Saved from browser",
 };
 
 /** A job as read from an alert email or an API, before scoring and storage. */

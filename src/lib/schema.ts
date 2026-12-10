@@ -104,6 +104,22 @@ export const manualJobSchema = z.object({
   url: link,
 });
 
+// Sent by the browser extension. The URL limit is generous because job links carry
+// tracking parameters; the server strips those before saving.
+export const jobCaptureSchema = z.object({
+  title: text(200).min(1),
+  url: z
+    .string()
+    .trim()
+    .max(2000)
+    .regex(/^https?:\/\//, "Must start with http:// or https://"),
+  company: text(120).optional(),
+  location: text(160).optional(),
+  experience: text(60).optional(),
+  description: text(15000).optional(),
+});
+export type JobCapture = z.infer<typeof jobCaptureSchema>;
+
 export const jobDetailsSchema = z.object({
   description: text(15000),
   notes: text(2000),

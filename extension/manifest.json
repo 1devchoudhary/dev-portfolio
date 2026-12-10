@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Job Saver (private)",
+  "version": "1.0.0",
+  "description": "Saves the job page you are viewing to your own /admin/jobs inbox. Never reads LinkedIn, Naukri or other job platforms.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://devendra-choudhary.vercel.app/*", "http://localhost:3000/*"],
+  "action": {
+    "default_title": "Save this job",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html"
+}
