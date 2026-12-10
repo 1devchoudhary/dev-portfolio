@@ -112,6 +112,8 @@ A private Chrome extension that saves the job page you are looking at into this 
 - Has **no content scripts** and **no `web_accessible_resources`**, does nothing in the background, never clicks, fills forms or applies, and sends data only to this site.
 - LinkedIn and Naukri jobs still arrive through the alert-email reader above, which never contacts those sites.
 
+**Hiring posts and copied text.** Many roles are posted as LinkedIn posts or shared on WhatsApp. Copy the post text (Ctrl+C), open the extension and click **Paste copied post / job text**: it fills the description and guesses the title, company, city and years from the copied text (`extension/parse.js`). It reads the clipboard only when you click that button, never the page. A LinkedIn search or feed link is refused (the server checks this too), because every post on that page would share it; use the post's ⋯ → *Copy link to post*.
+
 Sources: [LinkedIn: prohibited software and extensions](https://www.linkedin.com/help/linkedin/answer/a1341387), [BleepingComputer: LinkedIn scans for 6,000+ extensions](https://www.bleepingcomputer.com/news/security/linkedin-secretely-scans-for-6-000-plus-chrome-extensions-collects-data), [Naukri terms](https://www.naukri.com/termsconditions).
 
 **Setup**

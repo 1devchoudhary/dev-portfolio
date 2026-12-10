@@ -31,6 +31,25 @@ export function normalizeJobUrl(raw: string): string {
   return u.toString();
 }
 
+/**
+ * A LinkedIn search or feed link is the same for every job on that page, so saving two
+ * posts with it would merge them into one. Only job and post links identify one opening.
+ */
+export function linkedinLinkProblem(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.toLowerCase();
+  if (host === "lnkd.in" || host.endsWith(".lnkd.in")) return null;
+  if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return null;
+  if (u.searchParams.get("currentJobId")) return null;
+  if (/^\/(jobs\/view|posts|feed\/update)\//.test(u.pathname)) return null;
+  return "This LinkedIn link is a search or feed page, not one job. Open the job, or use the post's ⋯ menu → Copy link to post.";
+}
+
 const PLATFORMS: [RegExp, string][] = [
   [/(^|\.)linkedin\.com$/, "LinkedIn"],
   [/(^|\.)naukri\.com$/, "Naukri"],

@@ -17,12 +17,15 @@
       <label>Title <input id="title" required maxlength="200" /></label>
       <label>Company <input id="company" maxlength="120" /></label>
       <div class="row">
-        <label>Location <input id="location" maxlength="160" placeholder="Pune / Indore / Remote" /></label>
-        <label>Experience <input id="experience" maxlength="60" placeholder="1-3 years" /></label>
+        <label>Location <input id="location" maxlength="160" placeholder="Type the city" /></label>
+        <label>Experience <input id="experience" maxlength="60" placeholder="Type the years" /></label>
       </div>
       <label>Job link <input id="url" required maxlength="2000" /></label>
+      <p id="linkHint" class="warn small" hidden></p>
+      <button type="button" id="pasteBtn" class="secondary full">Paste copied post / job text</button>
+      <p class="hint small">Copy a post or job description (Ctrl+C), then click this. It fills the description and guesses the title, company, city and years from your copied text.</p>
       <label
-        >Description <span class="hint">(optional; paste it for a better score)</span>
+        >Description <span class="hint">(optional, but gives a better score)</span>
         <textarea id="description" rows="5" maxlength="15000"></textarea>
       </label>
       <button type="submit" id="saveBtn">Save to inbox</button>
@@ -58,6 +61,7 @@
 
     <script src="blocked.js"></script>
     <script src="extract.js"></script>
+    <script src="parse.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

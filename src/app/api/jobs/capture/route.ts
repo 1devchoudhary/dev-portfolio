@@ -1,6 +1,6 @@
 import { bearerAuthorized } from "@/lib/bearer";
 import { isDbConfigured } from "@/lib/db";
-import { captureJob, captureRateLimited } from "@/lib/jobs/capture";
+import { captureJob, captureRateLimited, linkedinLinkProblem } from "@/lib/jobs/capture";
 import { getJobSettings } from "@/lib/jobs/store";
 import { jobCaptureSchema } from "@/lib/schema";
 
@@ -47,6 +47,8 @@ export async function POST(request: Request) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`);
     return reply(request, { error: "Invalid job", issues }, 400);
   }
+  const linkProblem = linkedinLinkProblem(parsed.data.url);
+  if (linkProblem) return reply(request, { error: linkProblem }, 400);
 
   try {
     if (await captureRateLimited()) return reply(request, { error: "Too many saves, try again in a few minutes" }, 429);

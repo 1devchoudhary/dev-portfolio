@@ -1,19 +1,66 @@
-/* global chrome, isBlockedHost, extractJob */
+/* global chrome, isBlockedHost, extractJob, parseJobText */
 const $ = (id) => document.getElementById(id);
 const DEFAULTS = { siteUrl: "https://devendra-choudhary.vercel.app", token: "" };
+const FIELDS = ["title", "company", "location", "experience", "url", "description"];
 
 let settings = DEFAULTS;
 let messages = null;
+// Values the extension guessed (from the tab title). Pasted text may replace these,
+// but never anything you typed yourself.
+const guessed = {};
 
 function showNotice(text) {
   $("notice").textContent = text;
   $("notice").hidden = false;
 }
 
-function setFields(data) {
-  for (const key of ["title", "company", "location", "experience", "url", "description"]) {
-    if (data[key]) $(key).value = data[key];
+function setFields(data, { asGuess = false } = {}) {
+  for (const key of FIELDS) {
+    if (!data[key]) continue;
+    $(key).value = data[key];
+    if (asGuess) guessed[key] = data[key];
   }
+}
+
+/** Fills empty or guessed fields from text you pasted; leaves fields you typed alone. */
+function fillFromText(text) {
+  const parsed = parseJobText(text);
+  const filled = [];
+  for (const key of ["title", "company", "location", "experience"]) {
+    const current = $(key).value.trim();
+    if (parsed[key] && (!current || current === guessed[key])) {
+      $(key).value = parsed[key];
+      guessed[key] = parsed[key];
+      filled.push(key);
+    }
+  }
+  return filled;
+}
+
+/**
+ * A LinkedIn search or feed link is the same for every job on that page; saving two
+ * posts with it would merge them. Same rule as the server.
+ */
+function linkProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return "";
+  }
+  const host = u.hostname.toLowerCase();
+  if (host === "lnkd.in" || host.endsWith(".lnkd.in")) return "";
+  if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return "";
+  if (u.searchParams.get("currentJobId")) return "";
+  if (/^\/(jobs\/view|posts|feed\/update)\//.test(u.pathname)) return "";
+  return "This link is a LinkedIn search or feed page, not one job. For a post: ⋯ menu → Copy link to post, then paste it here. For a job: click the job first.";
+}
+
+function checkLink() {
+  const problem = linkProblem($("url").value.trim());
+  $("linkHint").textContent = problem;
+  $("linkHint").hidden = !problem;
+  return problem;
 }
 
 /**
@@ -22,7 +69,7 @@ function setFields(data) {
  * nothing is read from the page.
  */
 function guessFromTabTitle(tabTitle) {
-  const platform = /linkedin|naukri|indeed|foundit|instahyre|wellfound|cutshort|internshala|glassdoor|shine|apna|hirist|iimjobs|timesjobs|jobs?$/i;
+  const platform = /linkedin|naukri|indeed|foundit|instahyre|wellfound|cutshort|internshala|glassdoor|shine|apna|hirist|iimjobs|timesjobs|^search$|^feed$|^jobs?$|^home$|^posts?$/i;
   const parts = String(tabTitle || "")
     .replace(/^\(\d+\)\s*/, "")
     .split(/\s+[|–—-]\s+/)
@@ -41,8 +88,7 @@ async function init() {
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !/^https?:/i.test(tab.url || "")) {
-    showNotice("Open a job page first, then click the extension.");
-    $("saveBtn").disabled = true;
+    showNotice("Open a job page first, then click the extension. You can also copy a job post and use the Paste button.");
     return;
   }
 
@@ -51,23 +97,47 @@ async function init() {
     // Account safety: nothing is injected into or read from this page
     showNotice(
       "To keep your account safe, this extension does not read pages on job platforms like this one. " +
-        "Only the link and tab title were used. Fill in the rest yourself, and paste the description if you copied it."
+        "Only the link and tab title were used. Copy the post or job text and click Paste, or type the details."
     );
-    setFields({ url: tab.url, ...guessFromTabTitle(tab.title) });
+    setFields({ url: tab.url, ...guessFromTabTitle(tab.title) }, { asGuess: true });
+    checkLink();
     return;
   }
 
-  setFields({ url: tab.url, title: tab.title });
+  setFields({ url: tab.url, title: tab.title }, { asGuess: true });
   try {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: extractJob });
     if (result) {
       setFields(result);
-      $("copied").textContent = "";
       if (result.method) showNotice(`Filled from ${result.method}. Check the fields before saving.`);
+      // The page's job data often has no city or years; look for them in the description
+      if (result.description) fillFromText(result.description);
     }
   } catch {
-    showNotice("Couldn't read this page. Fill in the fields yourself.");
+    showNotice("Couldn't read this page. Copy the job text and click Paste, or type the details.");
   }
+}
+
+async function pasteCopied() {
+  let text = "";
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {
+    showNotice("Couldn't read the clipboard. Click in the Description box and press Ctrl+V instead.");
+    $("description").focus();
+    return;
+  }
+  if (!text.trim()) {
+    showNotice("Nothing copied yet. Select the post or job text, press Ctrl+C, then click Paste again.");
+    return;
+  }
+  $("description").value = text.trim().slice(0, 15000);
+  const filled = fillFromText(text);
+  showNotice(
+    filled.length
+      ? `Filled ${filled.join(", ")} from your copied text. Check them before saving.`
+      : "Description pasted. Type the title and other details yourself."
+  );
 }
 
 function scoreClass(score) {
@@ -102,6 +172,7 @@ function render(data) {
   $("hrBlock").hidden = !data.hrEmails.length;
   $("hrEmails").textContent = data.hrEmails.join(", ");
 
+  $("notice").hidden = true;
   $("jobForm").hidden = true;
   $("result").hidden = false;
 }
@@ -112,8 +183,12 @@ async function save(event) {
     chrome.runtime.openOptionsPage();
     return;
   }
+  if (checkLink()) {
+    $("url").focus();
+    return;
+  }
   const body = {};
-  for (const key of ["title", "company", "location", "experience", "url", "description"]) {
+  for (const key of FIELDS) {
     const value = $(key).value.trim();
     if (value) body[key] = value;
   }
@@ -146,6 +221,15 @@ document.addEventListener("click", async (e) => {
 });
 
 $("jobForm").addEventListener("submit", save);
+$("pasteBtn").addEventListener("click", pasteCopied);
+$("url").addEventListener("input", checkLink);
+// Pasting straight into the Description box works the same as the Paste button
+$("description").addEventListener("paste", () => {
+  setTimeout(() => {
+    const filled = fillFromText($("description").value);
+    if (filled.length) showNotice(`Filled ${filled.join(", ")} from your pasted text. Check them before saving.`);
+  }, 0);
+});
 $("openOptions").addEventListener("click", (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
